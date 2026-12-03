@@ -8,7 +8,7 @@
 	<parent>
 		<groupId>org.machanism.machai</groupId>
 		<artifactId>machai</artifactId>
-		<version>1.4.4-SNAPSHOT</version>
+		<version>1.5.0</version>
 	</parent>
 	<packaging>maven-plugin</packaging>
 
@@ -56,7 +56,7 @@
 		<dependency>
 			<groupId>org.machanism.machai</groupId>
 			<artifactId>machai-mcp-server</artifactId>
-			<version>1.4.4-SNAPSHOT</version>
+			<version>1.5.0</version>
 		</dependency>
 
 		<dependency>
