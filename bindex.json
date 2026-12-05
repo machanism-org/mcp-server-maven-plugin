@@ -1,77 +1,61 @@
 {
   "$schema": "https://raw.githubusercontent.com/machanism-org/bindex-core/refs/heads/main/src/main/resources/schema/bindex-schema-v2.json",
-  "id": "org.machanism.machai:mcp-server-maven-plugin:1.4.3",
+  "id": "org.machanism.machai:mcp-server-maven-plugin:1.5.0",
   "name": "org.machanism.machai:mcp-server-maven-plugin",
-  "version": "1.4.3",
+  "version": "1.5.0",
   "location": {
     "repositoryType": "Maven",
-    "repositoryUrl": "https://central.sonatype.com/artifact/org.machanism.machai/mcp-server-maven-plugin",
+    "repositoryUrl": "https://repo.maven.apache.org/maven2/",
     "coordinates": {
       "group": "org.machanism.machai",
       "artifactId": "mcp-server-maven-plugin",
-      "version": "1.4.3",
-      "extension": "maven-plugin"
+      "version": "1.5.0",
+      "extension": "jar"
     }
   },
-  "description": "The MCP Server Maven Plugin integrates a Machai Model Context Protocol (MCP) server into a Maven build. It provides aggregator goals named stateless and streamable that configure and start stateless HTTP or streamable HTTP MCP servers using the Maven project's name, version, and base directory. The plugin loads a PropertiesConfigurator from a configurable properties file, applies configured parameters to JVM system properties without overriding existing values, registers configured Machai tools, and exposes them to MCP clients. It is designed for local development, integration testing, demonstrations, and build automation, including multi-module reactor use where an aggregator goal starts one server for the build. It includes a lifecycle function tool that can initiate delayed shutdown of the hosting JVM.",
+  "description": "MCP Server Maven Plugin integrates a Machai Model Context Protocol server into Apache Maven builds. Its stateless and streamable aggregator goals start the corresponding HTTP transport for MCP clients, using the current Maven project's name, version and base directory. The plugin loads a Machai PropertiesConfigurator from a configuration file, applies a params map as JVM system properties without replacing existing values, registers configured tools and starts the server on the required port. It supports build-driven AI tool integration, local development, demonstrations, integration testing and multi-module reactor workflows. Its stop_mcp_server tool requests delayed shutdown of the entire hosting JVM.",
   "authors": [
     {
-      "name": "Machanism",
-      "website": "https://machai.machanism.org/"
+      "name": "Viktor Tovstyi",
+      "email": "viktor.tovstyi@gmail.com",
+      "website": "https://machanism.org"
     }
   ],
-  "license": "Apache License 2.0",
+  "license": "Apache License, Version 2.0",
   "classification": {
     "type": "Maven plugin",
     "domains": [
       "Model Context Protocol (MCP)",
       "AI agent and tool integration",
       "Maven build automation",
-      "HTTP server development",
+      "Stateless and streamable HTTP servers",
       "Developer tooling and integration testing"
     ],
     "languages": [
-      {
-        "name": "Java",
-        "version": "17"
-      },
-      {
-        "name": "XML",
-        "version": "1.0"
-      }
+      { "name": "Java", "version": "17" },
+      { "name": "XML", "version": "1.0" }
     ],
-    "layers": [
-      "Infrastructure",
-      "Adapters"
-    ],
+    "layers": ["Infrastructure", "Adapters"],
     "usageContext": [
-      "Maven command-line builds",
-      "Maven multi-module reactor builds",
-      "Local MCP server development",
-      "Automated integration testing",
-      "MCP client connectivity over HTTP",
-      "Build-driven AI tool automation"
+      "Maven command-line builds and multi-module reactors",
+      "Run an MCP server for project-specific AI tools",
+      "Local development, demonstrations and integration testing",
+      "HTTP connectivity for MCP clients",
+      "Build-driven automation"
     ],
-    "targetEnvironment": [
-      "Java",
-      "Apache Maven"
-    ],
-    "integrations": [
-      "Model Context Protocol (MCP) clients",
-      "Machai MCP server"
-    ]
+    "targetEnvironment": ["Java"]
   },
   "constructors": [
     {
       "package": "org.machanism.machai.mcp.maven",
       "signature": "public org.machanism.machai.mcp.maven.HttpStatelessServerMojo()",
-      "description": "Creates the Maven Mojo for the stateless HTTP MCP server goal. Maven normally instantiates this Mojo when the stateless goal is invoked; users configure and run it through Maven rather than constructing it directly.",
+      "description": "Maven instantiates this goal implementation and injects project metadata, the port, the configuration file and optional parameters. Users normally invoke the stateless goal rather than instantiate it directly.",
       "examples": []
     },
     {
       "package": "org.machanism.machai.mcp.maven",
       "signature": "public org.machanism.machai.mcp.maven.HttpStreamableMcpServerMojo()",
-      "description": "Creates the Maven Mojo for the streamable HTTP MCP server goal. Maven normally instantiates this Mojo when the streamable goal is invoked; users configure and run it through Maven rather than constructing it directly.",
+      "description": "Maven instantiates and configures this Mojo when the streamable goal is invoked.",
       "examples": []
     }
   ],
@@ -80,11 +64,11 @@
       "name": "stateless",
       "package": "org.machanism.machai.mcp.maven",
       "signature": "public void org.machanism.machai.mcp.maven.HttpStatelessServerMojo.execute() throws org.apache.maven.plugin.MojoExecutionException",
-      "description": "Aggregator Maven goal that applies configured parameters, loads MCP server configuration, creates an HttpStatelessMcpServer from the Maven project name and version, supplies the project directory and port, and starts the stateless HTTP MCP server. Configuration or startup failures are reported as Maven execution errors.",
+      "description": "Aggregator goal that applies parameters, loads configuration, creates an org.machanism.machai.mcp.server.HttpStatelessMcpServer using the Maven project's name and version, sets its project directory and port, registers configured tools and starts it. Configuration or startup errors are reported as Maven execution failures.",
       "examples": [
         {
-          "snippet": "mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:stateless -Dmcp.port=8080 -Dmcp.config=mcp.properties",
-          "description": "From a Maven project with a readable mcp.properties file, run the aggregator's stateless HTTP MCP endpoint on port 8080. Ensure the Maven plugin is available from the configured repository, replace the configuration path or port as needed, and connect an MCP-compatible HTTP client to the endpoint."
+          "snippet": "mvn org.machanism.machai:mcp-server-maven-plugin:1.5.0:stateless -Dmcp.port=8080 -Dmcp.config=mcp.properties",
+          "description": "With the plugin resolved and a readable Machai configuration file prepared in the project root, run this command to start a stateless HTTP server on port 8080. Connect a compatible MCP client using the endpoint documented by the server."
         }
       ]
     },
@@ -92,11 +76,11 @@
       "name": "streamable",
       "package": "org.machanism.machai.mcp.maven",
       "signature": "public void org.machanism.machai.mcp.maven.HttpStreamableMcpServerMojo.execute() throws org.apache.maven.plugin.MojoExecutionException",
-      "description": "Aggregator Maven goal that applies configured parameters, loads MCP server configuration, creates an HttpStreamableMcpServer from the Maven project name and version, supplies the project directory and port, and starts the streamable HTTP MCP server. Configuration or startup failures are reported as Maven execution errors.",
+      "description": "Aggregator goal that applies parameters, loads configuration, creates an org.machanism.machai.mcp.server.HttpStreamableMcpServer with the Maven project's name and version, sets the project directory and port, registers configured tools and starts streamable HTTP service.",
       "examples": [
         {
-          "snippet": "mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:streamable -Dmcp.port=8080 -Dmcp.config=mcp.properties",
-          "description": "Run the streamable HTTP MCP transport from the Maven project root. First make the plugin available from Maven Central or a configured repository, prepare the Machai MCP properties file, set the listening port and configuration path, and invoke this goal; then point a compatible MCP client at the resulting HTTP service."
+          "snippet": "mvn org.machanism.machai:mcp-server-maven-plugin:1.5.0:streamable -Dmcp.port=8080 -Dmcp.config=mcp.properties",
+          "description": "Prepare the plugin and Machai configuration, then invoke this command from the Maven project root for a client that supports streamable HTTP."
         }
       ]
     },
@@ -104,34 +88,51 @@
       "name": "applyParameters",
       "package": "org.machanism.machai.mcp.maven",
       "signature": "public void org.machanism.machai.mcp.maven.AbstractMCPServerMojo.applyParameters() throws org.apache.maven.plugin.MojoExecutionException",
-      "description": "Applies the configured params map as JVM system properties, only setting a property when it is not already set. This allows runtime or command-line system properties to take precedence over plugin-provided values. A failure while applying parameters is reported as MojoExecutionException.",
+      "description": "Copies non-null values from the Maven params map into JVM system properties only when the corresponding system property is not already set.",
       "examples": []
     },
     {
-      "name": "loadConfigurator",
+      "name": "getConfigurator",
       "package": "org.machanism.machai.mcp.maven",
-      "signature": "protected org.machanism.macha.core.commons.configurator.PropertiesConfigurator org.machanism.machai.mcp.maven.AbstractMCPServerMojo.loadConfigurator(java.lang.String configurationPath) throws org.machanism.machai.mcp.maven.AbstractMCPServerMojo.ConfigurationLoadingException",
-      "description": "Loads the PropertiesConfigurator for the supplied absolute configuration file path. The transport Mojos use this common operation to load MCP server and tool configuration before starting the server.",
+      "signature": "public org.machanism.macha.core.commons.configurator.PropertiesConfigurator org.machanism.machai.mcp.maven.AbstractMCPServerMojo.getConfigurator() throws org.apache.maven.plugin.MojoExecutionException",
+      "description": "Loads the configured MCP properties file using its absolute path and translates configuration-loading failures into Maven execution errors.",
       "examples": []
     },
     {
       "name": "stop_mcp_server",
       "package": "org.machanism.machai.mcp.maven.tools",
       "signature": "public java.lang.String org.machanism.machai.mcp.maven.tools.MCPServerTools.stopMcpServer(int exitCode)",
-      "description": "Exposes a lifecycle function that logs the shutdown request, waits for a grace period, records final usage statistics, and exits the hosting JVM with the requested exit code. The default exit code is 0. This terminates the hosting Maven JVM, not merely the HTTP endpoint, so invoke it only when the server process should end.",
-      "examples": []
+      "description": "MCP lifecycle tool supported for org.machanism.machai.mcp.server.McpServer. Optional exit_code defaults to 0. It returns an acknowledgement, waits one second in a background thread, logs usage statistics and exits the entire hosting JVM, including Maven. It does not ask for confirmation.",
+      "examples": [
+        {
+          "snippet": "{\"exit_code\": 0}",
+          "description": "From a connected MCP client, call the stop_mcp_server tool with these arguments only when the hosting Maven process should terminate. The tool acknowledges shutdown before exiting."
+        }
+      ]
     }
   ],
   "customizations": [
     {
+      "name": "port",
+      "package": "org.machanism.machai.mcp.maven",
+      "description": "Required listening port, configurable as port in the plugin configuration or as the mcp.port Maven property.",
+      "type": "configuration property"
+    },
+    {
+      "name": "configFile",
+      "package": "org.machanism.machai.mcp.maven",
+      "description": "Machai server and tool configuration file; defaults to mcp.properties and can be set using mcp.config.",
+      "type": "configuration property"
+    },
+    {
       "name": "params",
       "package": "org.machanism.machai.mcp.maven",
-      "description": "Maven plugin configuration map for extra key/value parameters to be copied into JVM system properties. Existing system properties take precedence, and null values are ignored. Use this to supply server or tool settings when configuring a Maven invocation.",
+      "description": "Optional Maven configuration map copied into JVM system properties when not already set; null values are ignored. Existing system properties take precedence.",
       "type": "configuration property",
       "examples": [
         {
-          "snippet": "<plugin>\n  <groupId>org.machanism.machai</groupId>\n  <artifactId>mcp-server-maven-plugin</artifactId>\n  <version>1.4.3</version>\n  <configuration>\n    <port>8080</port>\n    <configFile>${project.basedir}/mcp.properties</configFile>\n    <params>\n      <provider.mode>local</provider.mode>\n    </params>\n  </configuration>\n</plugin>",
-          "description": "Add the plugin configuration to the project's pom.xml to set the port and configuration file and to provide an additional system property. Keep credentials in a secure external mechanism rather than committing secrets. Invoke either the stateless or streamable goal after configuring it."
+          "snippet": "<plugin>\n  <groupId>org.machanism.machai</groupId>\n  <artifactId>mcp-server-maven-plugin</artifactId>\n  <version>1.5.0</version>\n  <configuration>\n    <port>8080</port>\n    <configFile>${project.basedir}/mcp.properties</configFile>\n  </configuration>\n</plugin>",
+          "description": "Add this entry under build/plugins in the consuming project's pom.xml. The project.basedir expression is a Maven runtime expression. To supply additional settings, add a params map with keys understood by the configured server or tools; use a secure external mechanism for secrets."
         }
       ]
     }
@@ -141,47 +142,47 @@
       "name": "org.machanism.machai.mcp.maven.AbstractMCPServerMojo",
       "package": "org.machanism.machai.mcp.maven",
       "type": "abstract class",
-      "description": "Shared base for the plugin's MCP server Mojos. It centralizes environment parameter application and loading of PropertiesConfigurator instances, allowing transport-specific goals to share configuration behavior.",
-      "implement": "org.machanism.machai.mcp.maven.HttpStatelessServerMojo, org.machanism.machai.mcp.maven.HttpStreamableMcpServerMojo"
+      "description": "Shared base for MCP server Mojos, centralizing application of system properties and loading of the Machai PropertiesConfigurator. Its protected loading operation permits transport-specific subclasses to customize or test configuration loading."
     }
   ],
   "examples": [
     {
-      "name": "Install and run the stateless MCP server",
+      "name": "Install, configure and run a stateless MCP server",
       "type": "step-by-step",
       "steps": [
         {
           "step": 1,
-          "instruction": "Use Java 17 or newer and Apache Maven, and ensure the configured repositories can resolve org.machanism.machai:mcp-server-maven-plugin:1.4.3."
+          "instruction": "Install Java 17 or newer and Apache Maven. Resolve org.machanism.machai:mcp-server-maven-plugin:1.5.0 from a configured Maven repository, or run mvn install in the plugin source checkout to install this version and its artifact locally; its dependencies must also be resolvable."
         },
         {
           "step": 2,
-          "instruction": "Create a Machai MCP server properties file named mcp.properties in the Maven project root. Add the server and tool configuration required by your deployment; keep credentials out of source control."
+          "instruction": "In the consuming Maven project's root, prepare a readable Machai MCP server configuration file named mcp.properties with the server and tools settings required by your deployment. Supply credentials securely rather than committing them."
         },
         {
           "step": 3,
-          "instruction": "From the project root run mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:stateless -Dmcp.port=8080 -Dmcp.config=mcp.properties. Use the streamable goal instead when the MCP client expects streamable HTTP."
+          "instruction": "From the consuming project or reactor root, run mvn org.machanism.machai:mcp-server-maven-plugin:1.5.0:stateless -Dmcp.port=8080 -Dmcp.config=mcp.properties. The port is required; mcp.config defaults to mcp.properties."
         },
         {
           "step": 4,
-          "instruction": "Connect an MCP-compatible HTTP client to the server endpoint on the selected port and use the tools provided by the loaded configuration."
+          "instruction": "Connect a compatible MCP HTTP client using the server's documented endpoint and use the configured tools. Choose the streamable goal instead when the client requires streamable HTTP."
         },
         {
           "step": 5,
-          "instruction": "When finished, the stop_mcp_server lifecycle tool can request shutdown; it exits the hosting JVM after its grace period, so use it only when ending the Maven server process is intended."
+          "instruction": "When the Maven server process should end, call stop_mcp_server from the client. It acknowledges the request and then exits the entire hosting JVM after a one-second delay."
         }
       ]
     },
     {
-      "name": "Configure the plugin in a Maven project",
+      "name": "Configure the Maven plugin in a consuming project",
       "type": "Maven pom.xml configuration",
-      "snippet": "<plugin>\n  <groupId>org.machanism.machai</groupId>\n  <artifactId>mcp-server-maven-plugin</artifactId>\n  <version>1.4.3</version>\n  <configuration>\n    <port>8080</port>\n    <configFile>${project.basedir}/mcp.properties</configFile>\n    <params>\n      <provider.mode>local</provider.mode>\n    </params>\n  </configuration>\n</plugin>",
-      "description": "Add the plugin entry to the build/plugins section of pom.xml, adjust the port and configuration path, and add only non-sensitive system properties to params. Then invoke the plugin with mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:stateless or replace stateless with streamable. Maven's mcp.port and mcp.config properties can also be supplied on the command line; the configuration file defaults to mcp.properties and the port is required."
+      "snippet": "<plugin>\n  <groupId>org.machanism.machai</groupId>\n  <artifactId>mcp-server-maven-plugin</artifactId>\n  <version>1.5.0</version>\n  <configuration>\n    <port>8080</port>\n    <configFile>${project.basedir}/mcp.properties</configFile>\n  </configuration>\n</plugin>",
+      "description": "First install the plugin locally from its checkout with mvn install or make it resolvable through Maven repositories. Add this entry under build/plugins in the consuming pom.xml, prepare the Machai configuration file, and run mvn org.machanism.machai:mcp-server-maven-plugin:1.5.0:streamable from that project. Connect a streamable HTTP MCP client. The Maven runtime evaluates the project.basedir expression; command-line mcp.port and mcp.config properties are also supported."
     }
   ],
   "dependencies": [
-    "org.machanism.machai:machai-mcp-server:1.4.3",
-    "org.apache.maven:maven-core",
-    "org.apache.maven.plugin-tools:maven-plugin-annotations:3.15.2"
+    "org.machanism.machai:machai-mcp-server:1.5.0",
+    "org.apache.maven:maven-core:3.8.1",
+    "org.apache.maven.plugin-tools:maven-plugin-annotations:3.15.2",
+    "org.slf4j:slf4j-api:2.0.17"
   ]
 }
