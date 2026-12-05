@@ -39,9 +39,10 @@
       including the <CODE>stop_mcp_server</CODE> lifecycle operation.
     </P>
     <P>
-      During execution, the selected Mojo loads the configured server, applies the Maven project
+      During execution, the selected Mojo loads the server configuration, applies the Maven project
       context and configuration, registers the configured tools, and starts the selected HTTP
-      transport. MCP clients can then use those tools and request controlled server shutdown.
+      transport. MCP clients can then use those tools and request a delayed shutdown of the hosting
+      JVM.
     </P>
     <P>
       <IMG SRC="../images/class-diagram.png" style="max-width: 100%; height: auto;"
@@ -69,8 +70,9 @@
       tool settings, then invoke the <CODE>stateless</CODE> or <CODE>streamable</CODE> Maven goal.
       The selected aggregator goal loads the configuration, applies additional parameters only
       when their JVM system properties are absent, and starts one server for the complete reactor.
-      Connected MCP clients can use the configured tools and request controlled shutdown through
-      <CODE>stop_mcp_server</CODE> when the server is no longer needed.
+      Connected MCP clients can use the configured tools and request shutdown through
+      <CODE>stop_mcp_server</CODE> when the server is no longer needed; that tool initiates a
+      delayed exit of the hosting JVM.
     </P>
   </BODY>
 </HTML>

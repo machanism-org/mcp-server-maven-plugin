@@ -21,13 +21,11 @@
 
 [![bindex](https://img.shields.io/badge/bindex-blue.svg)](https://raw.githubusercontent.com/machanism-org/machai/refs/heads/main/mcp-server-maven-plugin/bindex.json)
 
-The **MCP Server Maven Plugin** integrates a Machai Model Context Protocol (MCP) server into a Maven build. Its aggregator goals start configured stateless or streamable HTTP MCP servers directly from Maven, enabling local development, repeatable integration tests, demonstrations, and build-driven automation without a separate launcher.
-
 ## Introduction
 
-The plugin creates and starts an HTTP MCP server using the current Maven project's name, version, and base directory. The `stateless` goal provides a stateless HTTP transport, while `streamable` provides streamable HTTP. An MCP client can therefore use the configured Machai server and its tools directly from a Maven invocation.
+The **MCP Server Maven Plugin** integrates a Machai Model Context Protocol (MCP) server into a Maven build. Its two aggregator goals create and start an HTTP MCP server using the current Maven project's name, version, and base directory. The `stateless` goal provides a stateless HTTP transport, while `streamable` provides the streamable HTTP transport. This lets an MCP client use the configured Machai server and its tools directly from a Maven invocation, without a separate launcher or a manually assembled runtime command.
 
-Before startup, the plugin applies `params` values as JVM system properties without replacing properties that are already set, loads a `PropertiesConfigurator` from the configured file, applies the project directory and port, registers configured tools, and starts the selected server. Configuration and startup failures are reported as Maven execution errors. Because both goals are aggregators, a reactor build exposes one server representing the build rather than starting one server per module.
+The plugin applies values from `params` as JVM system properties without replacing properties that are already set, loads a `PropertiesConfigurator` from the configured file, applies the project directory and port, registers the tools from that configuration, and starts the selected server. Startup and configuration failures are reported as Maven execution errors. These capabilities make the plugin useful for local development, repeatable integration tests, demonstrations, and build-driven automation. Since both goals are aggregators, a reactor build can expose one server representing the build rather than starting one server per module.
 
 ## Overview
 
@@ -61,26 +59,22 @@ Both goals apply `params`, load the configuration file, create a server with the
 Run the stateless endpoint using the plugin's Maven coordinates:
 
 ```shell
-mvn org.machanism.machai:mcp-server-maven-plugin:1.4.2:stateless \
-  -Dmcp.port=8080 \
-  -Dmcp.config=/path/to/mcp.properties
+mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:stateless -Dmcp.port=8080 -Dmcp.config=mcp.properties
 ```
 
 For streamable HTTP, use the `streamable` goal instead:
 
 ```shell
-mvn org.machanism.machai:mcp-server-maven-plugin:1.4.2:streamable \
-  -Dmcp.port=8080 \
-  -Dmcp.config=/path/to/mcp.properties
+mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:streamable -Dmcp.port=8080 -Dmcp.config=mcp.properties
 ```
 
-The examples use the current project version, `1.4.2`. The port must be provided, and `mcp.config` should point to a file accepted by the Machai MCP server configuration loader. The implementation dereferences this file when loading configuration, so supply it even though the Maven annotation does not mark the parameter as required.
+The examples use the version shown in the documentation, `1.4.3`, and work as single-line commands on Windows as well as other platforms. Install this snapshot locally or configure a repository that provides it before invoking these commands; alternatively, use an available released version from Maven Central. The port must be provided. The configuration file must be accepted by the Machai MCP server configuration loader; `mcp.config` defaults to `mcp.properties`, so it can be omitted when that default file is available.
 
 ### Typical workflow
 
 1. Prepare an MCP configuration file and resolve the plugin in the Maven project.
 2. Choose `stateless` or `streamable` according to the transport expected by the MCP client.
-3. Supply `mcp.port`, `mcp.config`, and any `params` values before invoking Maven.
+3. Supply `mcp.port`, set `mcp.config` if not using the default file, and configure any `params` values in the plugin configuration in `pom.xml`.
 4. Run the aggregator goal from the desired project or reactor root; it uses Maven project metadata and the base directory to configure one server.
 5. Connect an MCP HTTP client to the selected endpoint and use the configured tools.
 6. Invoke `stop_mcp_server` when the server is no longer needed; it returns an acknowledgement and then performs a delayed process exit.
@@ -97,7 +91,7 @@ The following parameters are injected by Maven into both Mojos. Parameters witho
 | `configFile` | `mcp.config` | File whose absolute path is passed to `McpServer.getConfigurator(...)` to load server configuration and tool settings. | `mcp.properties` |
 | `params` | — | Map of additional key/value values copied to JVM system properties only when the property is not already set; null values are ignored. | No default |
 
-When `mcp.config` is omitted, the plugin resolves its `mcp.properties` default to an absolute path relative to the Maven process's working directory; provide `mcp.config` when the configuration file is elsewhere. Existing JVM system properties take precedence over values in `params`, and null parameter values are not applied. Keep configuration and credentials out of source control where possible, and pass sensitive values through an appropriate secured Maven or runtime mechanism.
+When `mcp.config` is omitted, Maven supplies the `mcp.properties` default. The plugin passes the injected file's absolute path to the configuration loader; provide `mcp.config` when the configuration file is elsewhere. Existing JVM system properties take precedence over values in `params`, and null parameter values are not applied. Keep configuration and credentials out of source control where possible, and pass sensitive values through an appropriate secured Maven or runtime mechanism.
 
 ## Function Tools
 
@@ -105,7 +99,7 @@ The lifecycle function tool provides an MCP client with a controlled way to stop
 
 ### `stop_mcp_server`
 
-`stop_mcp_server` accepts the optional integer parameter `exit_code`, which defaults to `0`, and immediately returns `MCP server shutdown initiated.` It logs the requested exit code, starts a background shutdown task, waits one second, records usage statistics, and exits the JVM with that code. This supports orderly termination after a client completes its work; an interrupted delay is logged before shutdown continues.
+Supported for `McpServer` via `@SupportedFor(McpServer.class)`, `stop_mcp_server` accepts the optional integer parameter `exit_code`, which defaults to `0`, and immediately returns `MCP server shutdown initiated.` It logs the requested exit code, starts a background shutdown task, waits one second, records usage statistics, and exits the JVM with that code. This is intended for termination after a client has completed its work. It does not ask for confirmation and exits the entire hosting JVM, including the Maven process, rather than just closing the HTTP endpoint. An interrupted delay is logged and the shutdown thread's interrupt status is restored before shutdown continues.
 
 ## Resources
 

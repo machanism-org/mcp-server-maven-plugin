@@ -100,23 +100,23 @@ a `MojoExecutionException`.
 Run the stateless endpoint using the plugin's Maven coordinates:
 
 ```shell
-mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:stateless -Dmcp.port=8080 -Dmcp.config=mcp.properties
+mvn org.machanism.machai:mcp-server-maven-plugin:1.5.1-SNAPSHOT:stateless -Dmcp.port=8080 -Dmcp.config=mcp.properties
 ```
 
 For streamable HTTP, use the `streamable` goal instead:
 
 ```shell
-mvn org.machanism.machai:mcp-server-maven-plugin:1.4.3:streamable -Dmcp.port=8080 -Dmcp.config=mcp.properties
+mvn org.machanism.machai:mcp-server-maven-plugin:1.5.1-SNAPSHOT:streamable -Dmcp.port=8080 -Dmcp.config=mcp.properties
 ```
 
-The examples use the current version inherited from `pom.xml`,
-`1.4.3`, and work as single-line commands on Windows as well as other
-platforms. Install this snapshot locally or configure a repository that provides
-it before invoking these commands; alternatively, use an available released
-version from Maven Central. The port must be provided. The configuration file
-must be accepted by the Machai MCP server configuration loader; `mcp.config`
-defaults to `mcp.properties`, so it can be omitted when that default file is
-available.
+The examples use the current version inherited from the parent in `pom.xml`,
+`1.5.1-SNAPSHOT`, and work as single-line commands on Windows as well as other
+platforms. Build and install this snapshot locally, or configure a repository
+that provides it, before invoking these commands. For a published release,
+replace the version with the version available from Maven Central. The port must
+be provided. The configuration file must be accepted by the Machai MCP server
+configuration loader; `mcp.config` defaults to `mcp.properties`, so it can be
+omitted when that default file is available.
 
 ### Typical workflow
 
@@ -135,9 +135,9 @@ available.
 ## Configuration
 
 The following parameters are injected by Maven into both Mojos. Parameters without
-a Maven property can be supplied in the plugin configuration in `pom.xml`; the
-two goals are aggregator goals, so the invocation is normally made from the
-reactor or project root.
+a Maven property can be supplied in the plugin configuration in `pom.xml`. Both
+goals are aggregator goals and are intended to run once for the selected project
+or reactor, rather than once for every module.
 
 | Parameter | Maven property | Description | Default |
 | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ reactor or project root.
 | `project` | — | Read-only `MavenProject` that supplies the project name and version used to create the server. | `${project}`; read-only |
 | `port` | `mcp.port` | HTTP port on which the selected MCP server listens. | No default; required |
 | `configFile` | `mcp.config` | File whose absolute path is passed to `McpServer.getConfigurator(...)` to load server configuration and tool settings. | `mcp.properties` |
-| `params` | — | Map of additional key/value values copied to JVM system properties only when the property is not already set; null values are ignored. | No default |
+| `params` | — | Map of additional key/value pairs copied to JVM system properties only when the property is not already set; null values are ignored. | No default |
 
 When `mcp.config` is omitted, Maven supplies the `mcp.properties` default. The
 plugin passes the injected file's absolute path to the configuration loader;
@@ -157,21 +157,22 @@ runtime mechanism.
 
 ## Function Tools
 
-The lifecycle function tool provides an MCP client with a controlled way to stop
-the running server. It is supported for `McpServer`, as declared by the
-function-tool implementation's `@SupportedFor(McpServer.class)` annotation.
+The lifecycle function tool gives an MCP client a way to request shutdown of the
+server process. `MCPServerTools` is annotated with
+`@SupportedFor(McpServer.class)`, so the tool is supported for `McpServer`.
 
 ### `stop_mcp_server`
 
-Supported for `McpServer` via `@SupportedFor(McpServer.class)`,
-`stop_mcp_server` accepts the optional integer parameter `exit_code`, which
-defaults to `0`, and immediately returns `MCP server shutdown initiated.` It logs
-the requested exit code, starts a background shutdown task, waits one second,
-records usage statistics, and exits the JVM with that code. This is intended for
-termination after a client has completed its work. It does not ask for
-confirmation and exits the entire hosting JVM, including the Maven process,
-rather than just closing the HTTP endpoint. An interrupted delay is logged and
-the shutdown thread's interrupt status is restored before shutdown continues.
+`stop_mcp_server` is supported for `McpServer` via
+`@SupportedFor(McpServer.class)`. It accepts the optional integer parameter
+`exit_code`, which defaults to `0`, and immediately returns
+`MCP server shutdown initiated.` It logs the requested exit code, starts a
+background shutdown task, waits one second, records usage statistics, and exits
+the JVM with that code. Use it only when the entire hosting process should end:
+it does not merely close the HTTP endpoint, and can terminate the Maven process.
+It does not request confirmation. If the delay is interrupted, the interruption
+is logged and the shutdown thread's interrupt status is restored before shutdown
+continues.
 
 ## Resources
 
