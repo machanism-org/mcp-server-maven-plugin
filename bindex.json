@@ -32,8 +32,7 @@
       "Developer tooling and integration testing"
     ],
     "languages": [
-      { "name": "Java", "version": "17" },
-      { "name": "XML", "version": "1.0" }
+      { "name": "Java", "version": "17" }
     ],
     "layers": ["Infrastructure", "Adapters"],
     "usageContext": [
@@ -49,14 +48,24 @@
     {
       "package": "org.machanism.machai.mcp.maven",
       "signature": "public org.machanism.machai.mcp.maven.HttpStatelessServerMojo()",
-      "description": "Maven instantiates this goal implementation and injects project metadata, the port, the configuration file and optional parameters. Users normally invoke the stateless goal rather than instantiate it directly.",
-      "examples": []
+      "description": "Maven instantiates this goal implementation and injects project metadata, the required port, the configuration file (default mcp.properties) and optional parameters. Users normally invoke the stateless goal rather than instantiate it directly. The base directory defaults to ${basedir}, and the read-only project parameter defaults to ${project}.",
+      "examples": [
+        {
+          "snippet": "mvn org.machanism.machai:mcp-server-maven-plugin:1.5.0:stateless -Dmcp.port=8080 -Dmcp.config=mcp.properties",
+          "description": "First resolve the plugin from a configured Maven repository or install it from this checkout with mvn install. Prepare a readable Machai MCP configuration file in the consuming project root. Run this command from that root to let Maven create and configure the stateless Mojo and start its HTTP MCP server."
+        }
+      ]
     },
     {
       "package": "org.machanism.machai.mcp.maven",
       "signature": "public org.machanism.machai.mcp.maven.HttpStreamableMcpServerMojo()",
-      "description": "Maven instantiates and configures this Mojo when the streamable goal is invoked.",
-      "examples": []
+      "description": "Maven instantiates and configures this Mojo when the streamable aggregator goal is invoked. Supply the required port and a readable configuration file before startup; project metadata and base directory are injected by Maven.",
+      "examples": [
+        {
+          "snippet": "mvn org.machanism.machai:mcp-server-maven-plugin:1.5.0:streamable -Dmcp.port=8080 -Dmcp.config=mcp.properties",
+          "description": "Resolve or locally install the plugin, prepare mcp.properties using the Machai server configuration format, and invoke this command from the consuming project root. Maven creates the Mojo and starts the streamable HTTP transport for a compatible MCP client."
+        }
+      ]
     }
   ],
   "features": [
@@ -88,15 +97,25 @@
       "name": "applyParameters",
       "package": "org.machanism.machai.mcp.maven",
       "signature": "public void org.machanism.machai.mcp.maven.AbstractMCPServerMojo.applyParameters() throws org.apache.maven.plugin.MojoExecutionException",
-      "description": "Copies non-null values from the Maven params map into JVM system properties only when the corresponding system property is not already set.",
-      "examples": []
+      "description": "Copies non-null values from the Maven params map into JVM system properties only when the corresponding system property is not already set. This is JVM property configuration, not modification of operating-system environment variables.",
+      "examples": [
+        {
+          "snippet": "<configuration>\n  <port>8080</port>\n  <configFile>mcp.properties</configFile>\n  <params>\n    <demo.mode>local</demo.mode>\n  </params>\n</configuration>",
+          "description": "Place this configuration inside the plugin entry under build/plugins in a consuming pom.xml and invoke either transport goal. demo.mode is an illustrative JVM property, not a built-in MCP setting; use real keys supported by your tools. If the JVM already has demo.mode, the existing value wins."
+        }
+      ]
     },
     {
       "name": "getConfigurator",
       "package": "org.machanism.machai.mcp.maven",
       "signature": "public org.machanism.macha.core.commons.configurator.PropertiesConfigurator org.machanism.machai.mcp.maven.AbstractMCPServerMojo.getConfigurator() throws org.apache.maven.plugin.MojoExecutionException",
-      "description": "Loads the configured MCP properties file using its absolute path and translates configuration-loading failures into Maven execution errors.",
-      "examples": []
+      "description": "Loads the configured MCP properties file through org.machanism.machai.mcp.server.McpServer.getConfigurator using the file's absolute path and translates configuration-loading failures into Maven execution errors.",
+      "examples": [
+        {
+          "snippet": "mvn org.machanism.machai:mcp-server-maven-plugin:1.5.0:stateless -Dmcp.port=8080 -Dmcp.config=config/mcp.properties",
+          "description": "Prepare a readable Machai configuration file at config/mcp.properties relative to the consuming project root, then invoke this command there. The Mojo loads that file before registering tools and starting the server. The plugin does not define the backing server's configuration-file keys."
+        }
+      ]
     },
     {
       "name": "stop_mcp_server",
@@ -132,7 +151,7 @@
       "examples": [
         {
           "snippet": "<plugin>\n  <groupId>org.machanism.machai</groupId>\n  <artifactId>mcp-server-maven-plugin</artifactId>\n  <version>1.5.0</version>\n  <configuration>\n    <port>8080</port>\n    <configFile>${project.basedir}/mcp.properties</configFile>\n  </configuration>\n</plugin>",
-          "description": "Add this entry under build/plugins in the consuming project's pom.xml. The project.basedir expression is a Maven runtime expression. To supply additional settings, add a params map with keys understood by the configured server or tools; use a secure external mechanism for secrets."
+          "description": "Add this entry under build/plugins in the consuming project's pom.xml to configure the port and configuration file. The ${project.basedir} expression remains unchanged for Maven runtime substitution. To supply additional settings, add a params map with keys understood by the configured server or tools; use a secure external mechanism for secrets."
         }
       ]
     }
